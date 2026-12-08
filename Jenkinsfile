@@ -1,3 +1,4 @@
+
 pipeline {
     agent any
 
@@ -15,7 +16,7 @@ pipeline {
 
         stage('2. Application Build & Test') {
             steps {
-                bat 'C:\\Users\\vvce\\AppData\\Local\\Python\\bin\\python.exe'
+                bat 'docker run --rm -v "%CD%:/app" -w /app python:3.11-slim python -m py_compile app.py'
             }
         }
 
@@ -28,13 +29,13 @@ pipeline {
         stage('4. Push Image to Registry') {
             steps {
                 bat "docker push ${REGISTRY}/${IMAGE_NAME}:${BUILD_NUMBER}"
-                  }
+            }
         }
     }
 
     post {
         success {
-            echo "Pipeline succeeded! Image ${REGISTRY}/${IMAGE_NAME}:${BUILD_NUMBER} is available locally and in the registry."
+            echo "Pipeline succeeded! Docker image built and pushed successfully."
         }
     }
 }
